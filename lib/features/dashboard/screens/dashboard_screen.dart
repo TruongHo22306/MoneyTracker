@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../../../core/widgets/app_empty_state.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../transactions/screens/add_transaction_screen.dart';
@@ -184,7 +187,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
-          ),
+          ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1, duration: 400.ms),
           const SizedBox(height: 4),
           const Text(
             'Quản lý chi tiêu thông minh',
@@ -277,13 +280,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           else if (transactions.isEmpty)
             buildEmptyState()
           else ...[
-            ...recentTransactions.map((transaction) {
+            ...recentTransactions.asMap().entries.map((entry) {
+              final index = entry.key;
+              final transaction = entry.value;
               return TransactionListTile(
                 transaction: transaction,
                 onTap: () {
                   openEditTransactionScreen(transaction);
                 },
-              );
+              ).animate().fadeIn(delay: (50 * index).ms, duration: 300.ms).slideY(begin: 0.1, delay: (50 * index).ms, duration: 300.ms);
             }),
             if (transactions.length > 5)
               Padding(
@@ -308,13 +313,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget buildMonthSelector() {
     return Container(
       decoration: BoxDecoration(
-        gradient: AppColors.headerGradient,
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.primaryStart,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryEnd.withValues(alpha: 0.25),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: AppColors.primaryStart.withValues(alpha: 0.3),
+            blurRadius: 0,
+            offset: const Offset(0, 4), // Flat cartoon shadow
           ),
         ],
       ),
@@ -326,8 +331,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onPressed: goToPreviousMonth,
               icon: const Icon(
                 Icons.chevron_left_rounded,
-                color: Colors.white,
-                size: 28,
+                color: AppColors.textOnGradient,
+                size: 32,
               ),
             ),
             Expanded(
@@ -336,19 +341,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     'Thống kê tháng',
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textOnGradient.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     selectedMonthText,
                     style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 1,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textOnGradient,
+                      letterSpacing: -0.5,
                     ),
                   ),
                 ],
@@ -358,8 +363,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onPressed: goToNextMonth,
               icon: const Icon(
                 Icons.chevron_right_rounded,
-                color: Colors.white,
-                size: 28,
+                color: AppColors.textOnGradient,
+                size: 32,
               ),
             ),
           ],
@@ -369,49 +374,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget buildEmptyState() {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.accentLight,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Icon(
-              Icons.receipt_long_rounded,
-              size: 32,
-              color: AppColors.primaryEnd,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Chưa có giao dịch nào',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Bấm nút + để thêm khoản thu\nhoặc khoản chi đầu tiên.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textHint,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
+    return const AppEmptyState(
+      icon: Icons.receipt_long_outlined,
+      title: 'Chưa có giao dịch nào',
+      message:
+          'Bấm nút + để thêm khoản thu hoặc khoản chi đầu tiên. Sau đó Dashboard sẽ tự động thống kê theo tháng.',
     );
   }
 }

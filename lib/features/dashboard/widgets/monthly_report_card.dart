@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/money_formatter.dart';
@@ -27,12 +28,11 @@ class MonthlyReportCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder),
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -60,6 +60,17 @@ class MonthlyReportCard extends StatelessWidget {
             ),
             if (expenseCategorySummaries.isNotEmpty) ...[
               const SizedBox(height: 18),
+              const Text(
+                'Biểu đồ chi tiêu',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              buildPieChart(),
+              const SizedBox(height: 16),
               const Text(
                 'Top danh mục chi tiêu',
                 style: TextStyle(
@@ -101,7 +112,7 @@ class MonthlyReportCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: const Text(
           'Tháng này chưa có khoản chi nào.',
@@ -118,22 +129,23 @@ class MonthlyReportCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.expenseLight,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Bạn đã chi tổng cộng',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
             MoneyFormatter.formatVnd(totalExpense),
             style: const TextStyle(
-              fontSize: 24,
+              fontSize: 26,
               fontWeight: FontWeight.w800,
               color: AppColors.expenseText,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 8),
@@ -230,12 +242,58 @@ class MonthlyReportCard extends StatelessWidget {
           const SizedBox(height: 6),
           LinearProgressIndicator(
             value: summary.percentage,
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(6),
+            minHeight: 10,
+            borderRadius: BorderRadius.circular(10),
             backgroundColor: AppColors.surfaceVariant,
             color: AppColors.expenseEnd,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget buildPieChart() {
+    final colors = [
+      AppColors.expenseEnd,
+      AppColors.primaryEnd,
+      AppColors.warning,
+      AppColors.accent,
+      AppColors.balanceEnd,
+    ];
+
+    List<PieChartSectionData> sections = [];
+    final itemsToTake = expenseCategorySummaries.length > 5 ? 5 : expenseCategorySummaries.length;
+    
+    for (int i = 0; i < itemsToTake; i++) {
+      final summary = expenseCategorySummaries[i];
+      final isTop = i == 0;
+      final radius = isTop ? 20.0 : 16.0;
+      final percent = (summary.percentage * 100).round();
+      
+      sections.add(
+        PieChartSectionData(
+          color: colors[i % colors.length],
+          value: summary.percentage,
+          title: '$percent%',
+          radius: radius,
+          titleStyle: TextStyle(
+            fontSize: isTop ? 11 : 9,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 160,
+      child: PieChart(
+        PieChartData(
+          sectionsSpace: 2,
+          centerSpaceRadius: 50,
+          sections: sections,
+          borderData: FlBorderData(show: false),
+        ),
       ),
     );
   }

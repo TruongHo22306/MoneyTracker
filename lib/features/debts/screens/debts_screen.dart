@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_segment_label.dart';
+
+import '../../../core/widgets/app_empty_state.dart';
+
 import '../../../core/utils/money_formatter.dart';
 import '../models/debt.dart';
 import '../repositories/debt_repository.dart';
@@ -401,21 +405,22 @@ class _DebtsScreenState extends State<DebtsScreen> {
       segments: const [
         ButtonSegment(
           value: 'all',
-          label: Text('Tất cả'),
+          label: AppSegmentLabel('Tất cả'),
           icon: Icon(Icons.list_alt_outlined),
         ),
         ButtonSegment(
           value: DebtTypes.lend,
-          label: Text('Ai nợ mình'),
+          label: AppSegmentLabel('Ai nợ mình'),
           icon: Icon(Icons.call_received_outlined),
         ),
         ButtonSegment(
           value: DebtTypes.borrow,
-          label: Text('Mình nợ ai'),
+          label: AppSegmentLabel('Mình nợ ai'),
           icon: Icon(Icons.call_made_outlined),
         ),
       ],
       selected: {filterMode},
+      showSelectedIcon: false,
       onSelectionChanged: (value) {
         changeFilterMode(value.first);
       },
@@ -423,29 +428,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
   }
 
   Widget buildEmptyState() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Icon(
-              Icons.account_balance_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Chưa có khoản nợ nào',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Bấm nút + để thêm khoản nợ đầu tiên.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+    return const AppEmptyState(
+      icon: Icons.account_balance_outlined,
+      title: 'Chưa có khoản nợ nào',
+      message:
+          'Thêm khoản “ai nợ mình” hoặc “mình nợ ai” để theo dõi số tiền còn lại và trạng thái thanh toán.',
     );
   }
 }

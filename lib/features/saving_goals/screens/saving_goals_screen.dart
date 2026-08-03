@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_empty_state.dart';
+
 import '../../../core/utils/money_formatter.dart';
 import '../models/saving_goal.dart';
 import '../repositories/saving_goal_repository.dart';
@@ -340,29 +342,11 @@ class _SavingGoalsScreenState extends State<SavingGoalsScreen> {
   }
 
   Widget buildEmptyState() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Icon(
-              Icons.savings_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Chưa có mục tiêu tiết kiệm',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Bấm nút + để tạo mục tiêu đầu tiên, ví dụ: mua laptop, du lịch, quỹ khẩn cấp.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+    return const AppEmptyState(
+      icon: Icons.savings_outlined,
+      title: 'Chưa có mục tiêu tiết kiệm',
+      message:
+          'Tạo mục tiêu đầu tiên như mua laptop, du lịch hoặc quỹ khẩn cấp để theo dõi tiến độ tiết kiệm.',
     );
   }
 }

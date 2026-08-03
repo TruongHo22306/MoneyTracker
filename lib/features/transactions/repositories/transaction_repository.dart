@@ -70,27 +70,41 @@ class TransactionRepository {
     final whereArgs = <Object?>[];
 
     if (startDate != null) {
-      whereParts.add('transaction_date >= ?');
+      whereParts.add('t.transaction_date >= ?');
       whereArgs.add(startDate.toIso8601String());
     }
 
     if (endDate != null) {
-      whereParts.add('transaction_date < ?');
+      whereParts.add('t.transaction_date < ?');
       whereArgs.add(endDate.toIso8601String());
     }
 
     if (type != null && type != 'all') {
-      whereParts.add('type = ?');
+      whereParts.add('t.type = ?');
       whereArgs.add(type);
     }
 
-    final rows = await db.query(
-      tableName,
-      where: whereParts.isEmpty ? null : whereParts.join(' AND '),
-      whereArgs: whereArgs.isEmpty ? null : whereArgs,
-      orderBy: 'transaction_date DESC, created_at DESC',
-      limit: limit,
-    );
+    final sql = StringBuffer('''
+      SELECT
+        t.*,
+        COALESCE(c.name, t.category) AS resolved_category,
+        c.icon_key AS category_icon_key
+      FROM app_transactions t
+      LEFT JOIN categories c ON c.id = t.category_id
+    ''');
+
+    if (whereParts.isNotEmpty) {
+      sql.write(' WHERE ${whereParts.join(' AND ')}');
+    }
+
+    sql.write(' ORDER BY t.transaction_date DESC, t.created_at DESC');
+
+    if (limit != null) {
+      sql.write(' LIMIT ?');
+      whereArgs.add(limit);
+    }
+
+    final rows = await db.rawQuery(sql.toString(), whereArgs);
 
     return rows.map(AppTransaction.fromMap).toList();
   }

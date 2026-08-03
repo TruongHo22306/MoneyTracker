@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/widgets/app_segment_label.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/utils/category_icon_helper.dart';
 import '../../../core/utils/money_formatter.dart';
 import '../../../core/utils/vnd_input_formatter.dart';
+import '../../categories/models/transaction_category.dart';
+import '../../categories/repositories/category_repository.dart';
 import '../models/app_transaction.dart';
 import '../repositories/transaction_repository.dart';
 
@@ -20,54 +24,28 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final TextEditingController amountController = TextEditingController();
   final TextEditingController noteController = TextEditingController();
 
+  final CategoryRepository categoryRepository = CategoryRepository.instance;
+
   String transactionType = TransactionTypes.expense;
-  late String selectedCategory;
+  TransactionCategory? selectedCategory;
+
+  List<TransactionCategory> categories = [];
 
   late DateTime selectedDate;
 
+  bool isLoadingCategories = true;
   bool isSaving = false;
   bool allowPopWithoutConfirm = false;
 
   late String initialTransactionType;
-  late String initialCategory;
+  late int? initialCategoryId;
+  late String initialCategoryName;
   late int initialAmount;
   late String initialNote;
   late DateTime initialDate;
 
-  final List<String> expenseCategories = const [
-    'Ăn uống',
-    'Đi lại',
-    'Mua sắm',
-    'Học tập',
-    'Giải trí',
-    'Nhà cửa',
-    'Sức khỏe',
-    'Khác',
-  ];
-
-  final List<String> incomeCategories = const [
-    'Lương',
-    'Thưởng',
-    'Được cho',
-    'Bán đồ',
-    'Đầu tư',
-    'Khác',
-  ];
-
   bool get isEditMode {
     return widget.initialTransaction != null;
-  }
-
-  List<String> get currentCategories {
-    final categories = transactionType == TransactionTypes.expense
-        ? List<String>.from(expenseCategories)
-        : List<String>.from(incomeCategories);
-
-    if (!categories.contains(selectedCategory)) {
-      categories.insert(0, selectedCategory);
-    }
-
-    return categories;
   }
 
   bool get hasUnsavedChanges {
@@ -75,7 +53,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final currentNote = noteController.text.trim();
 
     return transactionType != initialTransactionType ||
-        selectedCategory != initialCategory ||
+        selectedCategory?.id != initialCategoryId ||
+        selectedCategory?.name != initialCategoryName ||
         currentAmount != initialAmount ||
         currentNote != initialNote ||
         !isSameDay(selectedDate, initialDate);
@@ -89,6 +68,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
     amountController.addListener(handleInputChanged);
     noteController.addListener(handleInputChanged);
+
+    loadCategories();
   }
 
   void setupInitialValue() {
@@ -98,11 +79,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       final now = DateTime.now();
 
       transactionType = TransactionTypes.expense;
-      selectedCategory = expenseCategories.first;
       selectedDate = DateTime(now.year, now.month, now.day);
 
       initialTransactionType = transactionType;
-      initialCategory = selectedCategory;
+      initialCategoryId = null;
+      initialCategoryName = '';
       initialAmount = 0;
       initialNote = '';
       initialDate = selectedDate;
@@ -111,7 +92,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
 
     transactionType = transaction.type;
-    selectedCategory = transaction.category;
     selectedDate = DateTime(
       transaction.transactionDate.year,
       transaction.transactionDate.month,
@@ -122,10 +102,90 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     noteController.text = transaction.note;
 
     initialTransactionType = transaction.type;
-    initialCategory = transaction.category;
+    initialCategoryId = transaction.categoryId;
+    initialCategoryName = transaction.category;
     initialAmount = transaction.amount;
     initialNote = transaction.note.trim();
     initialDate = selectedDate;
+  }
+
+  Future<void> loadCategories() async {
+    setState(() {
+      isLoadingCategories = true;
+    });
+
+    try {
+      final result = await categoryRepository.getCategories(
+        type: transactionType,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        categories = result;
+        selectedCategory = resolveSelectedCategory(result);
+        isLoadingCategories = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        isLoadingCategories = false;
+      });
+
+      showMessage('Không thể tải danh mục');
+    }
+  }
+
+  TransactionCategory? resolveSelectedCategory(
+    List<TransactionCategory> availableCategories,
+  ) {
+    if (availableCategories.isEmpty) {
+      return null;
+    }
+
+    final currentSelectedCategory = selectedCategory;
+
+    if (currentSelectedCategory != null) {
+      final existing = availableCategories.where(
+        (category) => category.id == currentSelectedCategory.id,
+      );
+
+      if (existing.isNotEmpty) {
+        return existing.first;
+      }
+    }
+
+    final initialTransaction = widget.initialTransaction;
+
+    if (initialTransaction != null &&
+        initialTransaction.type == transactionType &&
+        initialTransaction.categoryId != null) {
+      final matchedById = availableCategories.where(
+        (category) => category.id == initialTransaction.categoryId,
+      );
+
+      if (matchedById.isNotEmpty) {
+        return matchedById.first;
+      }
+    }
+
+    if (initialTransaction != null &&
+        initialTransaction.type == transactionType) {
+      final matchedByName = availableCategories.where(
+        (category) => category.name == initialTransaction.category,
+      );
+
+      if (matchedByName.isNotEmpty) {
+        return matchedByName.first;
+      }
+    }
+
+    return availableCategories.first;
   }
 
   @override
@@ -147,13 +207,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     setState(() {});
   }
 
-  void changeTransactionType(String type) {
+  Future<void> changeTransactionType(String type) async {
     setState(() {
       transactionType = type;
-      selectedCategory = type == TransactionTypes.expense
-          ? expenseCategories.first
-          : incomeCategories.first;
+      selectedCategory = null;
     });
+
+    await loadCategories();
   }
 
   Future<void> pickTransactionDate() async {
@@ -182,6 +242,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       return;
     }
 
+    final category = selectedCategory;
+
+    if (category == null) {
+      showMessage('Vui lòng chọn danh mục');
+      return;
+    }
+
     final amount = parseAmount(amountController.text);
     final note = noteController.text.trim();
 
@@ -195,7 +262,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final transaction = AppTransaction(
       id: initialTransaction?.id,
       type: transactionType,
-      category: selectedCategory,
+      categoryId: category.id,
+      category: category.name,
+      categoryIconKey: category.iconKey,
       amount: amount,
       note: note,
       transactionDate: selectedDate,
@@ -356,26 +425,31 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 'Loại giao dịch',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
+
               const SizedBox(height: 8),
+
               SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(
                     value: TransactionTypes.expense,
-                    label: Text('Khoản chi'),
+                    label: AppSegmentLabel('Khoản chi'),
                     icon: Icon(Icons.remove_circle_outline),
                   ),
                   ButtonSegment(
                     value: TransactionTypes.income,
-                    label: Text('Khoản thu'),
+                    label: AppSegmentLabel('Khoản thu'),
                     icon: Icon(Icons.add_circle_outline),
                   ),
                 ],
                 selected: {transactionType},
+                showSelectedIcon: false,
                 onSelectionChanged: (value) {
                   changeTransactionType(value.first);
                 },
               ),
+
               const SizedBox(height: 20),
+
               TextField(
                 controller: amountController,
                 keyboardType: TextInputType.number,
@@ -391,49 +465,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   suffixText: 'đ',
                 ),
               ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                key: ValueKey('$transactionType-$selectedCategory'),
-                initialValue: selectedCategory,
-                decoration: InputDecoration(
-                  labelText: 'Danh mục',
-                  border: const OutlineInputBorder(),
-                  prefixIcon: Icon(
-                    CategoryIconHelper.getTransactionIcon(
-                      transactionType: transactionType,
-                      category: selectedCategory,
-                    ),
-                  ),
-                ),
-                items: currentCategories.map((category) {
-                  return DropdownMenuItem<String>(
-                    value: category,
-                    child: Row(
-                      children: [
-                        Icon(
-                          CategoryIconHelper.getTransactionIcon(
-                            transactionType: transactionType,
-                            category: category,
-                          ),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(category),
-                      ],
-                    ),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value == null) {
-                    return;
-                  }
 
-                  setState(() {
-                    selectedCategory = value;
-                  });
-                },
-              ),
               const SizedBox(height: 16),
+
+              buildCategoryField(),
+
+              const SizedBox(height: 16),
+
               InkWell(
                 onTap: pickTransactionDate,
                 borderRadius: BorderRadius.circular(8),
@@ -446,7 +484,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   child: Text(MoneyFormatter.formatDate(selectedDate)),
                 ),
               ),
+
               const SizedBox(height: 16),
+
               TextField(
                 controller: noteController,
                 maxLines: 3,
@@ -457,9 +497,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   prefixIcon: Icon(Icons.notes_outlined),
                 ),
               ),
+
               const SizedBox(height: 24),
+
               FilledButton.icon(
-                onPressed: saveTransaction,
+                onPressed: isLoadingCategories ? null : saveTransaction,
                 icon: isSaving
                     ? const SizedBox(
                         width: 18,
@@ -473,6 +515,77 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget buildCategoryField() {
+    if (isLoadingCategories) {
+      return const InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Danh mục',
+          border: OutlineInputBorder(),
+          prefixIcon: Icon(Icons.category_outlined),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.hourglass_empty_outlined, size: 20),
+            SizedBox(width: 12),
+            Text('Đang tải danh mục...'),
+          ],
+        ),
+      );
+    }
+
+    if (categories.isEmpty) {
+      return const InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Danh mục',
+          border: OutlineInputBorder(),
+          prefixIcon: Icon(Icons.category_outlined),
+        ),
+        child: Text('Chưa có danh mục phù hợp'),
+      );
+    }
+
+    return DropdownButtonFormField<int>(
+      key: ValueKey(
+        '$transactionType-${selectedCategory?.id}-${categories.length}',
+      ),
+      initialValue: selectedCategory?.id,
+      decoration: InputDecoration(
+        labelText: 'Danh mục',
+        border: const OutlineInputBorder(),
+        prefixIcon: Icon(
+          CategoryIconHelper.getIconByKey(
+            selectedCategory?.iconKey ?? CategoryIconHelper.category,
+          ),
+        ),
+      ),
+      items: categories.map((category) {
+        return DropdownMenuItem<int>(
+          value: category.id,
+          child: Row(
+            children: [
+              Icon(CategoryIconHelper.getIconByKey(category.iconKey), size: 20),
+              const SizedBox(width: 8),
+              Text(category.name),
+            ],
+          ),
+        );
+      }).toList(),
+      onChanged: (categoryId) {
+        if (categoryId == null) {
+          return;
+        }
+
+        final matchedCategory = categories.firstWhere(
+          (category) => category.id == categoryId,
+        );
+
+        setState(() {
+          selectedCategory = matchedCategory;
+        });
+      },
     );
   }
 }

@@ -29,6 +29,7 @@ class TransactionListTile extends StatelessWidget {
             CategoryIconHelper.getTransactionIcon(
               transactionType: transaction.type,
               category: transaction.category,
+              iconKey: transaction.categoryIconKey,
             ),
           ),
         ),

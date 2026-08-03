@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_segment_label.dart';
+
+import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../../core/widgets/app_empty_state.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_range_helper.dart';
 import '../../../core/utils/money_formatter.dart';
@@ -189,37 +194,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       return;
     }
 
-    final shouldDelete = await showDialog<bool>(
+    final shouldDelete = await AppConfirmDialog.show(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Xóa giao dịch'),
-          content: const Text('Bạn có chắc muốn xóa giao dịch này không?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(false);
-              },
-              child: const Text('Hủy'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(context).pop(true);
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.expenseEnd,
-              ),
-              child: const Text('Xóa'),
-            ),
-          ],
-        );
-      },
+      title: 'Xóa giao dịch',
+      message: 'Bạn có chắc muốn xóa giao dịch này không?',
+      confirmText: 'Xóa',
+      isDanger: true,
     );
 
-    if (shouldDelete != true) {
+    if (!shouldDelete) {
       return;
     }
-
     try {
       await transactionRepository.deleteTransaction(id);
 
@@ -326,13 +311,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
-  Widget buildSegmentLabel(String text) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(text, maxLines: 1, softWrap: false),
-    );
-  }
-
   Widget buildPeriodFilterSection() {
     return Container(
       decoration: BoxDecoration(
@@ -348,21 +326,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               segments: const [
                 ButtonSegment(
                   value: 'week',
-                  label: Text('Tuần'),
+                  label: AppSegmentLabel('Tuần'),
                   icon: Icon(Icons.view_week_outlined, size: 18),
                 ),
                 ButtonSegment(
                   value: 'month',
-                  label: Text('Tháng'),
+                  label: AppSegmentLabel('Tháng'),
                   icon: Icon(Icons.calendar_month_rounded, size: 18),
                 ),
                 ButtonSegment(
                   value: 'all',
-                  label: Text('Tất cả'),
+                  label: AppSegmentLabel('Tất cả'),
                   icon: Icon(Icons.list_alt_rounded, size: 18),
                 ),
               ],
               selected: {periodFilter},
+              showSelectedIcon: false,
               onSelectionChanged: (value) {
                 changePeriodFilter(value.first);
               },
@@ -422,21 +401,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       segments: const [
         ButtonSegment(
           value: 'all',
-          label: Text('Tất cả'),
+          label: AppSegmentLabel('Tất cả'),
           icon: Icon(Icons.all_inclusive_rounded, size: 18),
         ),
         ButtonSegment(
           value: TransactionTypes.income,
-          label: Text('Thu'),
+          label: AppSegmentLabel('Thu'),
           icon: Icon(Icons.trending_up_rounded, size: 18),
         ),
         ButtonSegment(
           value: TransactionTypes.expense,
-          label: Text('Chi'),
+          label: AppSegmentLabel('Chi'),
           icon: Icon(Icons.trending_down_rounded, size: 18),
         ),
       ],
       selected: {typeFilter},
+      showSelectedIcon: false,
       onSelectionChanged: (value) {
         changeTypeFilter(value.first);
       },
@@ -631,45 +611,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Widget buildEmptyState() {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.accentLight,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Icon(
-              Icons.receipt_long_rounded,
-              size: 32,
-              color: AppColors.primaryEnd,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Không có giao dịch',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Bấm nút + để thêm giao dịch mới.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: AppColors.textHint),
-          ),
-        ],
-      ),
+    return const AppEmptyState(
+      icon: Icons.receipt_long_outlined,
+      title: 'Không có giao dịch',
+      message:
+          'Chưa có giao dịch phù hợp với bộ lọc hiện tại. Hãy đổi tuần/tháng hoặc thêm giao dịch mới.',
     );
   }
 }

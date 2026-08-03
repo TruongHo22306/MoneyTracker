@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_segment_label.dart';
+
 import '../../../core/utils/money_formatter.dart';
 import '../models/debt.dart';
 import '../repositories/debt_repository.dart';
@@ -184,16 +186,17 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
               segments: const [
                 ButtonSegment(
                   value: DebtTypes.lend,
-                  label: Text('Ai nợ mình'),
+                  label: AppSegmentLabel('Ai nợ mình'),
                   icon: Icon(Icons.call_received_outlined),
                 ),
                 ButtonSegment(
                   value: DebtTypes.borrow,
-                  label: Text('Mình nợ ai'),
+                  label: AppSegmentLabel('Mình nợ ai'),
                   icon: Icon(Icons.call_made_outlined),
                 ),
               ],
               selected: {debtType},
+              showSelectedIcon: false,
               onSelectionChanged: (value) {
                 changeDebtType(value.first);
               },
