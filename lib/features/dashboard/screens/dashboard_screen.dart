@@ -173,6 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final categorySummaries = transactionRepository
         .calculateExpenseCategorySummaries(transactions);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return RefreshIndicator(
       onRefresh: loadTransactions,
@@ -181,17 +182,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
         children: [
           Text(
-            greetingText,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1, duration: 400.ms),
+                greetingText,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
+              )
+              .animate()
+              .fadeIn(duration: 400.ms)
+              .slideX(begin: -0.1, duration: 400.ms),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Quản lý chi tiêu thông minh',
-            style: TextStyle(fontSize: 14, color: AppColors.textHint),
+            style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
           buildMonthSelector(),
@@ -238,12 +242,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Giao dịch gần đây',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
               Container(
@@ -257,7 +261,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 child: Text(
                   '${transactions.length} giao dịch',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primaryEnd,
@@ -284,11 +288,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final index = entry.key;
               final transaction = entry.value;
               return TransactionListTile(
-                transaction: transaction,
-                onTap: () {
-                  openEditTransactionScreen(transaction);
-                },
-              ).animate().fadeIn(delay: (50 * index).ms, duration: 300.ms).slideY(begin: 0.1, delay: (50 * index).ms, duration: 300.ms);
+                    transaction: transaction,
+                    onTap: () {
+                      openEditTransactionScreen(transaction);
+                    },
+                  )
+                  .animate()
+                  .fadeIn(delay: (50 * index).ms, duration: 300.ms)
+                  .slideY(begin: 0.1, delay: (50 * index).ms, duration: 300.ms);
             }),
             if (transactions.length > 5)
               Padding(
@@ -296,7 +303,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Center(
                   child: Text(
                     'Xem thêm ${transactions.length - 5} giao dịch tại tab Giao dịch',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.primaryEnd,
                       fontWeight: FontWeight.w500,
@@ -349,7 +356,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 4),
                   Text(
                     selectedMonthText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textOnGradient,

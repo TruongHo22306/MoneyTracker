@@ -223,6 +223,34 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
   }
 
+  bool get isDarkMode {
+    return Theme.of(context).brightness == Brightness.dark;
+  }
+
+  Color get panelBackgroundColor {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return isDarkMode ? colorScheme.surfaceContainerLow : AppColors.surface;
+  }
+
+  Color get panelBorderColor {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return isDarkMode ? colorScheme.outlineVariant : AppColors.cardBorder;
+  }
+
+  Color get panelTitleColor {
+    return isDarkMode
+        ? Theme.of(context).colorScheme.onSurface
+        : AppColors.textPrimary;
+  }
+
+  Color get panelSubtitleColor {
+    return isDarkMode
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : AppColors.textSecondary;
+  }
+
   void showMessage(String message) {
     ScaffoldMessenger.of(
       context,
@@ -253,12 +281,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Danh sách giao dịch',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: panelTitleColor,
                 ),
               ),
               Container(
@@ -272,7 +300,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
                 child: Text(
                   '${transactions.length} giao dịch',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primaryEnd,
@@ -314,9 +342,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget buildPeriodFilterSection() {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: panelBackgroundColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: panelBorderColor),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -369,7 +397,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         child: Text(
                           periodText,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -426,12 +454,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget buildSummaryCard() {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: panelBackgroundColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: panelBorderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: isDarkMode ? 0.18 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -490,10 +518,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         Expanded(
           child: Text(
             'Tổng kết: $periodText',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: panelTitleColor,
             ),
           ),
         ),
@@ -515,10 +543,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 14, color: panelSubtitleColor),
           ),
         ),
         const SizedBox(width: 10),
@@ -537,7 +562,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               const SizedBox(height: 2),
               Text(
                 warningText,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppColors.expenseText,
@@ -588,7 +613,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: AppColors.expenseText,
                 ),
               ),
             ),
@@ -597,7 +622,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               child: Text(
                 '${MoneyFormatter.formatVnd(topCategory.totalAmount)} • $percent%',
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: AppColors.expenseText,

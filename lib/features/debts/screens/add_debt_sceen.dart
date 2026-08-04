@@ -247,6 +247,11 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: noteController,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              textCapitalization: TextCapitalization.sentences,
+              enableSuggestions: true,
+              autocorrect: true,
               maxLines: 3,
               decoration: const InputDecoration(
                 labelText: 'Ghi chú',

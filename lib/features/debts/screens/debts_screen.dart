@@ -129,6 +129,12 @@ class _DebtsScreenState extends State<DebtsScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: noteController,
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.newline,
+                    textCapitalization: TextCapitalization.sentences,
+                    enableSuggestions: true,
+                    autocorrect: true,
+                    maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Ghi chú',
                       hintText: 'Ví dụ: Trả lần 1',

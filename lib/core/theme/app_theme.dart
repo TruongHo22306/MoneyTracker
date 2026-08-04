@@ -18,18 +18,23 @@ class AppTheme {
   }
 
   static ThemeData darkTheme() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-    ).copyWith(
-      surface: const Color(0xFF1A1D26), // Darker surface for better dark mode feel
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: Brightness.dark,
+        ).copyWith(
+          surface: const Color(
+            0xFF1A1D26,
+          ), // Darker surface for better dark mode feel
+        );
 
     return _baseTheme(colorScheme);
   }
 
   static ThemeData _baseTheme(ColorScheme colorScheme) {
-    final baseTextTheme = ThemeData(brightness: colorScheme.brightness).textTheme;
+    final baseTextTheme = ThemeData(
+      brightness: colorScheme.brightness,
+    ).textTheme;
 
     return ThemeData(
       useMaterial3: true,
@@ -93,7 +98,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size(64, 56),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
@@ -101,7 +106,7 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size(64, 56),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),

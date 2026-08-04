@@ -1,0 +1,272 @@
+{
+    "backup_version":  1,
+    "exported_at":  "2026-08-04T09:00:00.000",
+    "app_name":  "Money Manager Mobile",
+    "tables":  {
+                   "categories":  [
+                                      {
+                                          "id":  1,
+                                          "name":  "Ăn uống",
+                                          "type":  "expense",
+                                          "icon_key":  "restaurant",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  2,
+                                          "name":  "Đi lại",
+                                          "type":  "expense",
+                                          "icon_key":  "transport",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  3,
+                                          "name":  "Mua sắm",
+                                          "type":  "expense",
+                                          "icon_key":  "shopping",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  4,
+                                          "name":  "Học tập",
+                                          "type":  "expense",
+                                          "icon_key":  "education",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  5,
+                                          "name":  "Giải trí",
+                                          "type":  "expense",
+                                          "icon_key":  "game",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  6,
+                                          "name":  "Nhà cửa",
+                                          "type":  "expense",
+                                          "icon_key":  "home",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  7,
+                                          "name":  "Sức khỏe",
+                                          "type":  "expense",
+                                          "icon_key":  "health",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  8,
+                                          "name":  "Khác",
+                                          "type":  "expense",
+                                          "icon_key":  "category",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  9,
+                                          "name":  "Lương",
+                                          "type":  "income",
+                                          "icon_key":  "work",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  10,
+                                          "name":  "Thưởng",
+                                          "type":  "income",
+                                          "icon_key":  "gift",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  11,
+                                          "name":  "Được cho",
+                                          "type":  "income",
+                                          "icon_key":  "donation",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  12,
+                                          "name":  "Bán đồ",
+                                          "type":  "income",
+                                          "icon_key":  "sell",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  13,
+                                          "name":  "Đầu tư",
+                                          "type":  "income",
+                                          "icon_key":  "investment",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  14,
+                                          "name":  "Khác",
+                                          "type":  "income",
+                                          "icon_key":  "payments",
+                                          "is_default":  1,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  15,
+                                          "name":  "Freelance",
+                                          "type":  "income",
+                                          "icon_key":  "work",
+                                          "is_default":  0,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      },
+                                      {
+                                          "id":  16,
+                                          "name":  "Cà phê",
+                                          "type":  "expense",
+                                          "icon_key":  "restaurant",
+                                          "is_default":  0,
+                                          "is_active":  1,
+                                          "created_at":  "2026-08-04T09:00:00.000"
+                                      }
+                                  ],
+                   "app_transactions":  [
+                                            {
+                                                "id":  1,
+                                                "type":  "income",
+                                                "category_id":  9,
+                                                "category":  "Lương",
+                                                "amount":  8000000,
+                                                "note":  "Lương tháng 8",
+                                                "transaction_date":  "2026-08-04T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:01:00.000"
+                                            },
+                                            {
+                                                "id":  2,
+                                                "type":  "income",
+                                                "category_id":  15,
+                                                "category":  "Freelance",
+                                                "amount":  2000000,
+                                                "note":  "Dự án freelance",
+                                                "transaction_date":  "2026-08-03T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:02:00.000"
+                                            },
+                                            {
+                                                "id":  3,
+                                                "type":  "expense",
+                                                "category_id":  1,
+                                                "category":  "Ăn uống",
+                                                "amount":  50000,
+                                                "note":  "Ăn trưa",
+                                                "transaction_date":  "2026-08-04T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:03:00.000"
+                                            },
+                                            {
+                                                "id":  4,
+                                                "type":  "expense",
+                                                "category_id":  16,
+                                                "category":  "Cà phê",
+                                                "amount":  35000,
+                                                "note":  "Cà phê sáng",
+                                                "transaction_date":  "2026-08-04T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:04:00.000"
+                                            },
+                                            {
+                                                "id":  5,
+                                                "type":  "expense",
+                                                "category_id":  2,
+                                                "category":  "Đi lại",
+                                                "amount":  100000,
+                                                "note":  "Đi lại",
+                                                "transaction_date":  "2026-08-03T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:05:00.000"
+                                            },
+                                            {
+                                                "id":  6,
+                                                "type":  "expense",
+                                                "category_id":  3,
+                                                "category":  "Mua sắm",
+                                                "amount":  350000,
+                                                "note":  "Mua sắm",
+                                                "transaction_date":  "2026-08-02T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:06:00.000"
+                                            },
+                                            {
+                                                "id":  7,
+                                                "type":  "expense",
+                                                "category_id":  4,
+                                                "category":  "Học tập",
+                                                "amount":  200000,
+                                                "note":  "Học tập",
+                                                "transaction_date":  "2026-08-01T00:00:00.000",
+                                                "created_at":  "2026-08-04T09:07:00.000"
+                                            }
+                                        ],
+                   "saving_goals":  [
+                                        {
+                                            "id":  1,
+                                            "name":  "Mua laptop",
+                                            "target_amount":  20000000,
+                                            "current_amount":  5000000,
+                                            "deadline":  null,
+                                            "status":  "active",
+                                            "created_at":  "2026-08-04T09:08:00.000"
+                                        },
+                                        {
+                                            "id":  2,
+                                            "name":  "Quỹ khẩn cấp",
+                                            "target_amount":  10000000,
+                                            "current_amount":  2000000,
+                                            "deadline":  null,
+                                            "status":  "active",
+                                            "created_at":  "2026-08-04T09:09:00.000"
+                                        }
+                                    ],
+                   "debts":  [
+                                 {
+                                     "id":  1,
+                                     "person_name":  "Nam",
+                                     "type":  "lend",
+                                     "amount":  500000,
+                                     "remaining_amount":  500000,
+                                     "due_date":  null,
+                                     "status":  "unpaid",
+                                     "note":  "Nam nợ mình",
+                                     "created_at":  "2026-08-04T09:10:00.000"
+                                 },
+                                 {
+                                     "id":  2,
+                                     "person_name":  "An",
+                                     "type":  "borrow",
+                                     "amount":  300000,
+                                     "remaining_amount":  300000,
+                                     "due_date":  null,
+                                     "status":  "unpaid",
+                                     "note":  "Mình nợ An",
+                                     "created_at":  "2026-08-04T09:11:00.000"
+                                 }
+                             ],
+                   "debt_payments":  [
+
+                                     ]
+               }
+}
